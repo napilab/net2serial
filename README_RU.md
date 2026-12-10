@@ -155,7 +155,7 @@ Digital Equipment Corporation: шапки модулей с парой IDENT/REV
 `/etc/net2serial/net2serial_settings.conf`, затем
 
 ```
-$ sudo apt install ./net2serial_0.8.2-1_amd64.deb		# или: sudo dnf install ./net2serial-0.8.2-1.x86_64.rpm
+$ sudo apt install ./net2serial_0.8.3-1_amd64.deb		# или: sudo dnf install ./net2serial-0.8.3-1.x86_64.rpm
 $ sudo systemctl enable --now net2serial
 $ sudo n2s-ctl SHOW GATEWAY
 ```
@@ -164,7 +164,7 @@ $ sudo n2s-ctl SHOW GATEWAY
 
 ```
 # opkg update (или apk update): на 32-битных MIPS и ARM нужна libatomic1
-# apk add --allow-untrusted ./net2serial_0.8.2-r1_<arch>.apk		# 25.12; на 24.10: opkg install ./net2serial_*.ipk
+# apk add --allow-untrusted ./net2serial_0.8.3-r1_<arch>.apk		# 25.12; на 24.10: opkg install ./net2serial_*.ipk
 # uci set net2serial.main.enabled=1 && uci commit net2serial
 # /etc/init.d/net2serial enable && /etc/init.d/net2serial start
 ```
@@ -265,8 +265,11 @@ $ sudo make install
 `Keeping the existing ...`.
 
 **Платы NaPi с Ethernet GMAC Rockchip** (драйвер `stmmac`; найдено на NAPI-C, другие платы с этим драйвером
-тоже могут быть подвержены): поставьте правило udev, которое отключает расчёт контрольной суммы TCP сетевой картой
-при передаче --- она время от времени неверна, и TCP-соединение тогда зависает на секунды или навсегда. Нужен `ethtool`:
+тоже могут быть подвержены): контрольная сумма TCP, которую сетевая карта считает при передаче, время от времени
+неверна, и TCP-соединение тогда зависает на секунды или навсегда. Правило udev `98-napi-gmac-txcsum.rules` поручает
+её расчёт ядру; правило вызывает `ethtool`, он должен быть установлен (`.deb` его только рекомендует). Пакеты `.deb`
+и `.rpm` ставят само правило (как `/usr/lib/udev/rules.d/98-net2serial-gmac-txcsum.rules`, на такой плате оно сразу и
+применяется); после `make install`:
 `sudo cp /usr/local/share/doc/net2serial/98-napi-gmac-txcsum.rules /etc/udev/rules.d/` и перезагрузка (подробности
 в самом файле правила и в руководстве пользователя, раздел *Поиск неисправностей*).
 

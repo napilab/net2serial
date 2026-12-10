@@ -17,6 +17,11 @@
 #
 #	MODIFICATION HISTORY:
 #
+#	10-DEC-2026	CLD	X.00-08ECO03: the package version 0.8.3 - the packages install the GMAC TX checksum
+#				rule contrib/98-napi-gmac-txcsum.rules as /usr/lib/udev/rules.d/98-net2serial-gmac-txcsum.rules
+#				(N2S_UDEV_GMAC_TXCSUM, by default as N2S_SYSTEMD_UNIT at the first configure); postinst/%post apply it to the interfaces
+#				of rk_gmac-dwmac at once; the .deb recommends, the .rpm suggests ethtool (TheWorks 49-124).
+#
 #	07-DEC-2026	RRL	X.00-08ECO02: the package version is 0.8.2 (REV 00.08.02 of src/main.c): the speed of
 #				<chars> is checked by $ISINRANGE() (TheWorks 49-126), "**...**" of the User Guide PDFs
 #				is bold (TheWorks 49-127).
@@ -311,6 +316,17 @@ if (N2S_SYSTEMD_UNIT)
 	install (FILES ${CMAKE_CURRENT_BINARY_DIR}/net2serial.service DESTINATION /usr/lib/systemd/system)
 endif ()
 
+#	The GMAC TX checksum rule of the Rockchip boards (NaPi: the TCP checksum of the card is now and then
+#	wrong, see the rule file) goes to the udev directory of the system for the packages: it acts only
+#	on an interface of rk_gmac-dwmac. The name is of this package - mbusgw-t2r may install its own
+#	copy next to it. /etc/udev/rules.d/<the same name> -> /dev/null masks it.
+option (N2S_UDEV_GMAC_TXCSUM "Install the GMAC TX checksum udev rule (for the .deb and .rpm packages)" ${N2S_SYSTEMD_UNIT})
+
+if (N2S_UDEV_GMAC_TXCSUM)
+	install (FILES contrib/98-napi-gmac-txcsum.rules DESTINATION /usr/lib/udev/rules.d
+		RENAME 98-net2serial-gmac-txcsum.rules)
+endif ()
+
 #	'make uninstall': removes everything from install_manifest.txt; the configuration files
 #	which were kept (not overwritten) at the install time are not touched.
 add_custom_target (uninstall
@@ -375,6 +391,9 @@ set (CPACK_DEBIAN_PACKAGE_CONTROL_EXTRA
 	${CMAKE_CURRENT_SOURCE_DIR}/cmake/deb/postrm
 )
 set (CPACK_DEBIAN_PACKAGE_CONTROL_STRICT_PERMISSION ON)
+if (N2S_UDEV_GMAC_TXCSUM)
+	set (CPACK_DEBIAN_PACKAGE_RECOMMENDS	"ethtool")		# the GMAC TX checksum rule runs it
+endif ()
 
 #	A cross build names the architecture of the package: dpkg of the build host would give its own
 set (N2S_DEB_ARCH "" CACHE STRING "The Debian architecture of the .deb of a cross build (armhf, mips, mipsel, mips64el)")
@@ -418,7 +437,11 @@ set (CPACK_RPM_USER_FILELIST
 if (N2S_SYSTEMD_UNIT)
 	list (APPEND CPACK_RPM_USER_FILELIST "%attr(0644,root,root) /usr/lib/systemd/system/net2serial.service")
 endif ()
-set (CPACK_RPM_EXCLUDE_FROM_AUTO_FILELIST_ADDITION "/usr/lib/systemd;/usr/lib/systemd/system;/usr/sbin;/usr/share/man;/usr/share/man/man8")
+if (N2S_UDEV_GMAC_TXCSUM)
+	list (APPEND CPACK_RPM_USER_FILELIST "%attr(0644,root,root) /usr/lib/udev/rules.d/98-net2serial-gmac-txcsum.rules")
+	set (CPACK_RPM_PACKAGE_SUGGESTS	"ethtool")		# the GMAC TX checksum rule runs it
+endif ()
+set (CPACK_RPM_EXCLUDE_FROM_AUTO_FILELIST_ADDITION "/usr/lib/systemd;/usr/lib/systemd/system;/usr/lib/udev;/usr/lib/udev/rules.d;/usr/sbin;/usr/share/man;/usr/share/man/man8")
 
 #	A cross build names the architecture of the package (x86_64, armv7hl, aarch64, mips, mipsel,
 #	mips64el) - CPack takes the one of the build host otherwise. The binary is of a foreign

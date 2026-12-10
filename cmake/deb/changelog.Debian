@@ -1,3 +1,16 @@
+net2serial (0.8.3-1) unstable; urgency=medium
+
+  * X.00-08ECO03: the package installs the udev rule
+    /usr/lib/udev/rules.d/98-net2serial-gmac-txcsum.rules and applies it at
+    once: on a board with the Rockchip GMAC Ethernet (rk_gmac-dwmac) the
+    TCP checksum on transmit is computed by the kernel - the one of the
+    card is now and then wrong and a TCP connection stalls. It needs
+    ethtool (recommended). /etc/udev/rules.d/<the same name> -> /dev/null
+    masks the rule (and a hand-installed 98-napi-gmac-txcsum.rules there
+    has to go too).
+
+ -- StarLet Squad <zator@yandex.ru>  Thu, 10 Dec 2026 12:00:00 +0000
+
 net2serial (0.8.2-1) unstable; urgency=medium
 
   * X.00-08ECO02: the speed of <chars> is checked by $ISINRANGE() of

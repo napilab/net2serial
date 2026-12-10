@@ -157,7 +157,7 @@ The package puts the gateway and `n2s-ctl` in `/usr/sbin`, the settings in `/etc
 lines and ports in `/etc/net2serial/net2serial_settings.conf`, then
 
 ```
-$ sudo apt install ./net2serial_0.8.2-1_amd64.deb		# or: sudo dnf install ./net2serial-0.8.2-1.x86_64.rpm
+$ sudo apt install ./net2serial_0.8.3-1_amd64.deb		# or: sudo dnf install ./net2serial-0.8.3-1.x86_64.rpm
 $ sudo systemctl enable --now net2serial
 $ sudo n2s-ctl SHOW GATEWAY
 ```
@@ -166,7 +166,7 @@ $ sudo n2s-ctl SHOW GATEWAY
 
 ```
 # opkg update (or apk update): libatomic1 is needed on 32 bits MIPS and ARM
-# apk add --allow-untrusted ./net2serial_0.8.2-r1_<arch>.apk		# 25.12; opkg install ./net2serial_*.ipk on 24.10
+# apk add --allow-untrusted ./net2serial_0.8.3-r1_<arch>.apk		# 25.12; opkg install ./net2serial_*.ipk on 24.10
 # uci set net2serial.main.enabled=1 && uci commit net2serial
 # /etc/init.d/net2serial enable && /etc/init.d/net2serial start
 ```
@@ -266,8 +266,10 @@ The configuration files are installed **only when they are absent**: a repeated 
 reported as `Keeping the existing ...`.
 
 **NaPi boards with the Rockchip GMAC Ethernet** (the `stmmac` driver; found on NAPI-C, other boards with this
-driver may be affected): install the udev rule which turns off the TCP checksum of the network card on transmit
---- it is now and then wrong, and a TCP connection then stalls for seconds or for good. It needs `ethtool`:
+driver may be affected): the TCP checksum the network card computes on transmit is now and then wrong, and a TCP
+connection then stalls for seconds or for good. The udev rule `98-napi-gmac-txcsum.rules` makes the kernel compute
+it instead; the rule runs `ethtool`, which has to be installed (the `.deb` only recommends it). The `.deb` and `.rpm`
+install the rule themselves (as `/usr/lib/udev/rules.d/98-net2serial-gmac-txcsum.rules`, applied at once on such a board); after `make install`:
 `sudo cp /usr/local/share/doc/net2serial/98-napi-gmac-txcsum.rules /etc/udev/rules.d/` and reboot (the details are in
 the rule file and in the User Guide, *Troubleshooting*).
 

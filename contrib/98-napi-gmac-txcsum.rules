@@ -6,12 +6,16 @@
 #  The rule makes the kernel compute the checksum instead, on EVERY interface driven by rk_gmac-dwmac; it also turns
 #  off the TCP segmentation offload, so it costs CPU time (more noticeable at gigabit rates).
 #
-#  Needs:	ethtool (apt install ethtool); without it the rule fails silently (only a line in the udev journal).
-#  Install:	sudo cp /usr/share/doc/net2serial/98-napi-gmac-txcsum.rules /etc/udev/rules.d/	(.deb)
+#  Needs:	ethtool (apt install ethtool / dnf install ethtool); without it the rule fails silently (only a line in the udev journal).
+#  Install:	the .deb and .rpm (0.8.3 and later) install it as /usr/lib/udev/rules.d/98-net2serial-gmac-txcsum.rules
+#		and apply it at once;
 #		sudo cp /usr/local/share/doc/net2serial/98-napi-gmac-txcsum.rules /etc/udev/rules.d/	(make install)
 #		then reboot, or apply now: sudo ethtool -K end0 tx off
 #		(udevadm trigger does not apply it: the rule acts on "add" only)
 #  Check:	ethtool -k end0 | grep tx-checksumming			-> off
+#  Opt out:	to keep the checksum of the card: sudo ln -s /dev/null /etc/udev/rules.d/98-net2serial-gmac-txcsum.rules
+#		and remove a copy installed by hand before (/etc/udev/rules.d/98-napi-gmac-txcsum.rules) or by
+#		another package (mbusgw-t2r); takes effect at the next boot, or now: sudo ethtool -K end0 tx on
 #  Symptom:	on the RECEIVING machine: nstat -az TcpInCsumErrors grows (on a stmmac board also
 #		ethtool -S end0 | grep mmc_rx_tcp_err); on the sender ss -tni shows backoff growing
 #

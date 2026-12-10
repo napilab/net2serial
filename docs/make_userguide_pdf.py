@@ -40,6 +40,9 @@
 #					<b> and <i> take SerifB/SerifI (MonoB in Mono): every <b>/<i> of the guides
 #					stayed in the regular face before (the title page, the lead-ins of the
 #					chapters), so a page break of the RU guide moves by a few lines.
+#
+#		10-DEC-2026	CLD	X.00-08ECO03: the packages install the GMAC TX checksum rule themselves (the
+#					troubleshooting row, EN, RU); the PDFs are regenerated.
 #--
 import re
 import sys
@@ -74,7 +77,7 @@ pdfmetrics.registerFontFamily('Mono',  normal='Mono',  bold='MonoB',  italic='Mo
 PAGE_W, PAGE_H = A4
 LM, RM, TM, BM = 25*mm, 22*mm, 22*mm, 22*mm
 
-VERSION   = 'X.00-08ECO02'
+VERSION   = 'X.00-08ECO03'
 PUBDATE_EN = 'December 2026'
 PUBDATE_RU = 'Декабрь 2026'
 ORG       = 'NaPi World & StarLet Squad collaboration'
@@ -873,8 +876,9 @@ def s_pack_en ():
 			('A TCP client hangs for seconds (or for good) in the middle of a transfer, on a NaPi board (Rockchip GMAC, stmmac)', 'The '
 				'network card of the board computed a wrong TCP checksum for a frame: the peer drops it and every retransmission '
 				'(ss -tni shows the send queue full and backoff growing; nstat -az TcpInCsumErrors grows on the '
-				'RECEIVING side, on a stmmac board also ethtool -S end0 | grep mmc_rx_tcp_err). Copy /usr/share/doc/net2serial/98-napi-gmac-txcsum.rules to /etc/udev/rules.d/ and reboot, or now: '
-				'sudo ethtool -K end0 tx off.'),
+				'RECEIVING side, on a stmmac board also ethtool -S end0 | grep mmc_rx_tcp_err). The .deb/.rpm from 0.8.3 on install the rule themselves (/usr/lib/udev/rules.d/98-net2serial-gmac-txcsum.rules, '
+				'applied at once; ethtool must be there). Otherwise copy /usr/share/doc/net2serial/98-napi-gmac-txcsum.rules to /etc/udev/rules.d/ and reboot, or now: '
+				'sudo ethtool -K end0 tx off. To keep the checksum of the card: sudo ln -s /dev/null /etc/udev/rules.d/98-net2serial-gmac-txcsum.rules and remove a copy of 98-napi-gmac-txcsum.rules from /etc/udev/rules.d/.'),
 			('<font face="Mono">%N2S-W-DEVABSENT, Device &lt;...&gt; is absent</font>',
 			 'The port cannot be opened now: the adapter is unplugged, the name is wrong (errno 2 '
 			   'in <font face="Mono">DEVOPNERR</font> before it), or another program holds it '
@@ -1748,8 +1752,9 @@ def s_pack_ru ():
 			('TCP-клиент зависает на секунды (или навсегда) посреди передачи, на плате NaPi (GMAC Rockchip, stmmac)', 'Сетевая карта '
 				'платы посчитала неверную контрольную сумму TCP для кадра: получатель отбрасывает его и каждый повтор '
 				'(ss -tni показывает полную очередь отправки и растущий backoff; nstat -az TcpInCsumErrors растёт на '
-				'ПРИНИМАЮЩЕЙ стороне, на плате stmmac также ethtool -S end0 | grep mmc_rx_tcp_err). Скопируйте /usr/share/doc/net2serial/98-napi-gmac-txcsum.rules в /etc/udev/rules.d/ и '
-				'перезагрузите, или сразу: sudo ethtool -K end0 tx off.'),
+				'ПРИНИМАЮЩЕЙ стороне, на плате stmmac также ethtool -S end0 | grep mmc_rx_tcp_err). Пакеты .deb/.rpm начиная с 0.8.3 ставят правило сами (/usr/lib/udev/rules.d/98-net2serial-gmac-txcsum.rules, '
+				'применяется сразу; нужен ethtool). Иначе скопируйте /usr/share/doc/net2serial/98-napi-gmac-txcsum.rules в /etc/udev/rules.d/ и '
+				'перезагрузите, или сразу: sudo ethtool -K end0 tx off. Оставить расчёт картой: sudo ln -s /dev/null /etc/udev/rules.d/98-net2serial-gmac-txcsum.rules и удалить копию 98-napi-gmac-txcsum.rules из /etc/udev/rules.d/.'),
 			('<font face="Mono">%N2S-W-DEVABSENT, Device &lt;...&gt; is absent</font>',
 			 'Порт сейчас не открывается: адаптер выдернут, имя неверное (errno 2 в '
 			   '<font face="Mono">DEVOPNERR</font> перед этим) или порт держит другая программа '

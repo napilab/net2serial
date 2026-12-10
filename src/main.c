@@ -1,6 +1,6 @@
 #define	__MODULE__	"N2S-MAIN"
-#define	__IDENT__	"X.00-08ECO02"
-#define	__REV__		"00.08.02"
+#define	__IDENT__	"X.00-08ECO03"
+#define	__REV__		"00.08.03"
 
 /*
 **++
@@ -124,6 +124,9 @@
 **				the operands, each with its sign, so the uint32_t speed is no longer cut to int - the
 **				same results as the comparison by hand it replaces.  The User Guide PDFs: "**...**"
 **				is bold (docs/make_userguide_pdf.py, TheWorks 49-127).
+**
+**	10-DEC-2026	CLD	X.00-08ECO03 / REV: 00.08.03 - the revision of the package: the .deb and .rpm install the GMAC TX
+**				checksum udev rule of the Rockchip boards and apply it (TheWorks 49-124); no change in this module.
 **
 **--
 */

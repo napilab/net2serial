@@ -10,6 +10,31 @@
 set -e
 case "$1" in
 configure|abort-upgrade|abort-deconfigure|abort-remove)
+	#	The GMAC TX checksum rule (/usr/lib/udev/rules.d/98-net2serial-gmac-txcsum.rules) acts on the
+	#	"add" of an interface only: an interface of rk_gmac-dwmac which is there already gets
+	#	"ethtool -K <if> tx off" now - unless /etc/udev/rules.d has a file of the same name (masked
+	#	or replaced by the administrator) or ethtool is missing (told). A failure is told, never fatal.
+	#	A removal of the package leaves the setting until the next boot.
+	l_rule=98-net2serial-gmac-txcsum.rules
+	if [ -z "${DPKG_ROOT:-}" ] && [ -e /usr/lib/udev/rules.d/$l_rule ] && [ ! -e /etc/udev/rules.d/$l_rule ] &&
+	    [ ! -L /etc/udev/rules.d/$l_rule ]; then
+		for l_dev in /sys/class/net/*; do
+			l_drv=$(readlink "$l_dev/device/driver" 2>/dev/null) || continue
+			[ "${l_drv##*/}" = "rk_gmac-dwmac" ] || continue
+			l_if=${l_dev##*/}
+			if [ ! -x /usr/sbin/ethtool ]; then
+				echo "net2serial: $l_if (rk_gmac-dwmac): install ethtool, else $l_rule cannot turn off the TCP checksum of the card" >&2
+				break
+			fi
+			if /usr/sbin/ethtool -k "$l_if" 2>/dev/null | grep -q '^tx-checksumming: on'; then
+				if /usr/sbin/ethtool -K "$l_if" tx off >/dev/null 2>&1; then
+					echo "net2serial: $l_if (rk_gmac-dwmac): the TCP checksum on transmit is computed by the kernel now ($l_rule)" >&2
+				else
+					echo "net2serial: $l_if (rk_gmac-dwmac): ethtool -K $l_if tx off failed" >&2
+				fi
+			fi
+		done
+	fi
 	if deb-systemd-helper debian-installed net2serial.service; then
 		if deb-systemd-helper --quiet was-enabled net2serial.service; then
 			deb-systemd-helper enable net2serial.service >/dev/null || true
